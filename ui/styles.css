@@ -141,7 +141,23 @@ button:disabled { opacity: .55; cursor: wait; }
   animation: spin .8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+
+.trip:focus-visible, #connect-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip, #connect-btn, .seg button {
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, translate .15s ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .trip:not(:disabled):hover, #connect-btn:not(:disabled):hover { translate: 0 -1px; }
+  }
+  .trip:not(:disabled):active, #connect-btn:not(:disabled):active { translate: 0 1px; }
+}
 
 @media (max-width: 820px) {
   body { flex-direction: column; }

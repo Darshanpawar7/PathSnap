@@ -2,6 +2,7 @@
 (function () {
   "use strict";
 
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const STORE_KEY = "pathsnap.apiUrl";
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -96,6 +97,7 @@
       b.type = "button";
       b.className = "trip";
       b.dataset.trip = t.trip_id;
+      b.setAttribute("aria-pressed", "false");
       b.title = "Trip " + t.trip_id;
       const s = document.createElement("strong");
       s.textContent = String(parseInt(t.trip_id, 10));
@@ -113,7 +115,9 @@
     busy = true;
     document.querySelectorAll(".trip").forEach((b) => {
       b.disabled = true;
-      b.classList.toggle("active", b.dataset.trip === tripId);
+      const selected = b.dataset.trip === String(tripId);
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-pressed", String(selected));
     });
     els.overlayText.textContent = "Matching trip " + parseInt(tripId, 10) + " on the server ...";
     els.overlay.hidden = false;
@@ -157,7 +161,12 @@
         .bindTooltip("start").addTo(groups.ends);
       L.circleMarker(last, { radius: 7, color: "#fff", weight: 2, fillColor: "#c0392b", fillOpacity: 1 })
         .bindTooltip("end").addTo(groups.ends);
-      map.fitBounds(L.latLngBounds(res.gps), { padding: [30, 30] });
+      const bounds = L.latLngBounds(res.gps);
+      map.fitBounds(bounds, {
+        padding: [30, 30],
+        animate: !reducedMotion.matches && map.getBounds().intersects(bounds),
+        duration: 0.25,
+      });
     }
   }
 
@@ -168,7 +177,11 @@
     [groups.clf, groups.hmm].forEach((g) => {
       if (shown.includes(g)) map.addLayer(g); else map.removeLayer(g);
     });
-    document.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+    document.querySelectorAll(".seg button").forEach((b) => {
+      const selected = b.dataset.view === view;
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-pressed", String(selected));
+    });
   }
 
   function showCompare(m) {
